@@ -35,6 +35,28 @@ if ($mysqli->connect_error) {
 }
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+if (($_GET['action'] ?? '') === 'health') {
+    if ($method !== 'GET') {
+        http_response_code(405);
+        echo json_encode(['success' => false, 'error' => 'Method not allowed']);
+        $mysqli->close();
+        exit;
+    }
+
+    $result = $mysqli->query('SELECT 1');
+    if (!$result) {
+        http_response_code(500);
+        echo json_encode(['success' => false, 'error' => 'Database query failed']);
+        $mysqli->close();
+        exit;
+    }
+
+    $result->free();
+    echo json_encode(['success' => true, 'database' => 'connected']);
+    $mysqli->close();
+    exit;
+}
+
 if (($_GET['action'] ?? '') === 'list') {
     if ($method !== 'GET') {
         http_response_code(405);
